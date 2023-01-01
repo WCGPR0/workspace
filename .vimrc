@@ -30,9 +30,6 @@ call plug#end()
 
 filetype plugin indent on    " required
 
-let g:python2_host_prog = "/usr/bin/python"
-let g:python3_host_prog = "$(pyenv root)/versions/3.11.1/bin/python"
-let g:coc_node_path="/usr/bin/node"
 " fzf (native w/ vim)
 " - Popup window (anchored to the bottom of the current window)
 let g:fzf_layout = { 'down': '40%' }
