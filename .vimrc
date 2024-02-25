@@ -39,6 +39,18 @@ set number
 " 120 character ruler
 set colorcolumn=120
 
+" make searches case-sensitive only if they contain upper-case characters
+set ignorecase smartcase
+" highlight current line
+set cursorline
+" keep more context when scrolling off the end of a buffer
+set scrolloff=3
+" Don't make backups at all
+set nobackup
+set nowritebackup
+" True color mode! (Requires a fancy modern terminal, but iTerm works.)
+set termguicolors
+
 autocmd vimenter * ++nested colorscheme gruvbox
 "Nerdtree (Tree Explorer) - https://github.com/preservim/nerdtree
 "" Start NERDTree and put the cursor back in the other window.
