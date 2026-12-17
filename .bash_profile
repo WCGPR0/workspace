@@ -1,8 +1,4 @@
-## Green
-alias kprod-green="kubectl --kubeconfig=$HOME/.kube/config-production-green-wms"
-alias kstage-green="kubectl --kubeconfig=$HOME/.kube/config-staging-green-wms"
-## Blue
-alias kprod-blue="kubectl --kubeconfig=$HOME/.kube/config-production-blue-wms"
-alias kstage-blue="kubectl --kubeconfig=$HOME/.kube/config-staging-blue-wms"
-
-export RAILS_ENV=development
+# Bash login shim: universal env + shared aliases.
+# (zsh equivalents: ~/.zshenv -> ~/.profile, ~/.zshrc -> ~/.aliases)
+[ -f "$HOME/.profile" ] && . "$HOME/.profile"
+[ -f "$HOME/.aliases" ] && . "$HOME/.aliases"

@@ -13,13 +13,41 @@ My current preferred base OS for development is [Arch](../../tree/arch).
 
 ### Features
 * ~~rbenv, nodenv, rbenv _-(removed in [c972cfe](https://github.com/WCGPR0/workspace/commit/c972cfe2016f4a47acd568e9851475318fa4fc7e))_~~
-* nvim
+* nvim (lazy.nvim, Carbonfox)
+
+### Neovim (lazy.nvim) and shell layout
+
+* `nvim/` — the lazy.nvim config (mirrors the live Mac `~/.config/nvim`),
+  23 plugins pinned in `nvim/lazy-lock.json`: Carbonfox, Telescope
+  (+fzf-native, live-grep-args), treesitter (main branch, 15 parsers),
+  nvim-tree, fugitive + vim-rhubarb, gh.nvim, blink.cmp (pure-Lua fuzzy
+  matcher — no Rust binary needed on musl), native LSP via lspconfig
+  (gopls, lua_ls, rust-analyzer with clippy-on-save, pyright, bashls,
+  ruby_lsp; each only enabled when its binary is installed),
+  rainbow_csv, dadbod-ui, nvim-notify, vim-better-whitespace, vim-ruby.
+  Deliberately omitted in the container: Codeium (glibc binary + auth),
+  rustaceanvim (covered by rust-analyzer above), markdown-preview
+  (needs a yarn build), hardtime (disabled on the Mac too).
+* Same editor defaults/keymaps as the Mac: Space leader,
+  `<leader>ff/fg/fb/fh/fw`, `<C-n>` file tree, `relativenumber`,
+  `80,120` ruler, 2-space indent, persistent undo, `<leader>e` / `[d` /
+  `]d` diagnostics. The old vim-plug `.vimrc` is gone; the Dockerfile
+  runs `Lazy! sync` and installs treesitter parsers sequentially
+  (parallel `tree-sitter build` runs exceed the CLI's build lock).
+* Shell split: `.profile` holds universal POSIX env (`TERM`,
+  `COLORTERM`, `EDITOR`, FZF, Go) and is sourced by `.zshenv` (every
+  zsh invocation, incl. non-interactive SSH one-shots) and by the
+  `.bash_profile` shim; `.zprofile` is login-only zsh (version
+  managers, macOS-guarded Keychain tokens); `.zshrc` is interactive-only
+  (oh-my-zsh/spaceship, `gcom`, direnv hook, tty-guarded `GPG_TTY`);
+  `.aliases` holds the shared kubectl aliases.
 
 ## Windows 11 + Windows Terminal over SSH (Carbonfox)
 
 This env and my live Mac setup both use **Carbonfox**: Neovim uses
 `EdenEast/nightfox.nvim` with `colorscheme carbonfox` (live:
-`~/.config/nvim/lua/plugins/nightfox.lua`; here: `.vimrc` via vim-plug)
+`~/.config/nvim/lua/plugins/nightfox.lua`; here: the `nvim/` config in
+this repo, via lazy.nvim)
 and iTerm2's Default profile (Dark) is byte-for-byte Nightfox's upstream
 `carbonfox.itermcolors` (bg `#161616`, fg `#f2f4f8`).
 
@@ -34,11 +62,11 @@ UX from Windows 11 needs both layers to be Carbonfox:
 
 1. **Windows Terminal palette** (below) — for ANSI 0–15, bg/fg, cursor,
    selection.
-2. **Neovim colourscheme on the remote Linux box** — this repo's `.vimrc`
-   already sets `carbonfox` (with the live styles: italic comments,
-   bold keywords/variables); on another remote, copy the `nightfox.lua`
-   plugin spec so syntax highlighting matches. A terminal scheme alone
-   cannot fix a remote default theme.
+2. **Neovim colourscheme on the remote Linux box** — this repo's `nvim/`
+   config already sets `carbonfox` (with the live styles: italic
+   comments, bold keywords/variables); on another remote, copy the
+   `nightfox.lua` plugin spec so syntax highlighting matches. A terminal
+   scheme alone cannot fix a remote default theme.
 
 ### 1. Add the Carbonfox scheme to Windows Terminal
 
@@ -106,7 +134,8 @@ ssh host
 ```
 
 On the Linux side (shell rc, e.g. `~/.zshrc`) add
-`export COLORTERM=truecolor` if missing — this workspace's `.zshrc`
+`export COLORTERM=truecolor` if missing — this workspace's `.profile`
+(loaded via `.zshenv` for every zsh invocation, incl. SSH one-shots)
 exports both `TERM=xterm-256color` and `COLORTERM=truecolor`. If you run
 tmux on the remote, also set `default-terminal "tmux-256color"` with a
 truecolour (`Tc`) override so tmux doesn't strip the colours.
