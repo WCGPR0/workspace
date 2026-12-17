@@ -10,6 +10,7 @@ export GOPATH=$HOME/go
 # color schemas
 export CLICOLOR=1
 export TERM=xterm-256color
+export COLORTERM=truecolor
 
 # alias neovim to vim
 alias vim=nvim

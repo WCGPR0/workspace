@@ -10,8 +10,8 @@ call plug#begin()
 
 Plug 'tpope/vim-fugitive'
 "Plug 'vim-autoformat/vim-autoformat'
-" Color schema
-Plug 'morhetz/gruvbox'
+" Color scheme
+Plug 'EdenEast/nightfox.nvim'
 " CoC
 Plug 'neoclide/coc.nvim', { 'branch': 'release' } " Vundle doesn't provide the option to specify the branch, so we have to build this from source if master, see #https://github.com/neoclide/coc.nvim/issues/3258
 " Nerdtree (Tree Explorer)
@@ -27,6 +27,11 @@ Plug 'zivyangll/git-blame.vim'
 Plug 'ldelossa/gh.nvim'
 
 call plug#end()
+
+" Carbonfox (nightfox) styles, mirroring live ~/.config/nvim/lua/plugins/nightfox.lua
+if has('nvim')
+  lua local ok, nf = pcall(require, 'nightfox'); if ok then nf.setup({ options = { transparent = false, terminal_colors = true, styles = { comments = 'italic', keywords = 'bold', functions = 'italic,bold', variables = 'bold' } } }) end
+endif
 
 filetype plugin indent on    " required
 
@@ -51,7 +56,7 @@ set nowritebackup
 " True color mode! (Requires a fancy modern terminal, but iTerm works.)
 set termguicolors
 
-autocmd vimenter * ++nested colorscheme gruvbox
+autocmd vimenter * ++nested colorscheme carbonfox
 "Nerdtree (Tree Explorer) - https://github.com/preservim/nerdtree
 "" Start NERDTree and put the cursor back in the other window.
 autocmd VimEnter * NERDTree | wincmd p

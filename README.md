@@ -14,3 +14,105 @@ My current preferred base OS for development is [Arch](../../tree/arch).
 ### Features
 * ~~rbenv, nodenv, rbenv _-(removed in [c972cfe](https://github.com/WCGPR0/workspace/commit/c972cfe2016f4a47acd568e9851475318fa4fc7e))_~~
 * nvim
+
+## Windows 11 + Windows Terminal over SSH (Carbonfox)
+
+This env and my live Mac setup both use **Carbonfox**: Neovim uses
+`EdenEast/nightfox.nvim` with `colorscheme carbonfox` (live:
+`~/.config/nvim/lua/plugins/nightfox.lua`; here: `.vimrc` via vim-plug)
+and iTerm2's Default profile (Dark) is byte-for-byte Nightfox's upstream
+`carbonfox.itermcolors` (bg `#161616`, fg `#f2f4f8`).
+
+### Why SSH colours look wrong from Windows
+
+SSH sends ANSI escape codes; your *local* terminal emulator renders them.
+ANSI colours 0–15 (shell prompt, `ls --color`, git, most CLI tools) are
+mapped through the local palette — Windows Terminal's default *Campbell*
+scheme, hence the garish colours. Truecolour (24-bit) escape sequences
+from a `termguicolors` Neovim bypass the palette. So mirroring the Mac
+UX from Windows 11 needs both layers to be Carbonfox:
+
+1. **Windows Terminal palette** (below) — for ANSI 0–15, bg/fg, cursor,
+   selection.
+2. **Neovim colourscheme on the remote Linux box** — this repo's `.vimrc`
+   already sets `carbonfox` (with the live styles: italic comments,
+   bold keywords/variables); on another remote, copy the `nightfox.lua`
+   plugin spec so syntax highlighting matches. A terminal scheme alone
+   cannot fix a remote default theme.
+
+### 1. Add the Carbonfox scheme to Windows Terminal
+
+Open `settings.json` with `Ctrl+Shift+,` in Windows Terminal
+(`%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json`),
+add this object to the top-level `"schemes"` array (this is Nightfox's
+own `extra/carbonfox/windows_terminal.json`, verified against the live
+iTerm2 profile), then apply it via `"profiles"` → `"defaults"` so it
+covers the PowerShell/cmd profile you `ssh` from:
+
+```json
+{
+    "name": "carbonfox",
+    "background": "#161616",
+    "foreground": "#f2f4f8",
+    "cursorColor": "#f2f4f8",
+    "selectionBackground": "#2a2a2a",
+    "black": "#282828",
+    "blue": "#78a9ff",
+    "cyan": "#33b1ff",
+    "green": "#25be6a",
+    "purple": "#be95ff",
+    "red": "#ee5396",
+    "white": "#dfdfe0",
+    "yellow": "#08bdba",
+    "brightBlack": "#484848",
+    "brightBlue": "#8cb6ff",
+    "brightCyan": "#52bdff",
+    "brightGreen": "#46c880",
+    "brightPurple": "#c8a5ff",
+    "brightRed": "#f16da6",
+    "brightWhite": "#e4e4e5",
+    "brightYellow": "#2dc7c4"
+}
+```
+
+```json
+"profiles": {
+    "defaults": {
+        "colorScheme": "carbonfox",
+        "font": { "face": "Cascadia Mono", "size": 13 }
+    }
+}
+```
+
+Notes: `yellow` really is teal (`#08bdba`) and `cyan` is blue (`#33b1ff`)
+in Carbonfox — intentional, keep it or it won't match Neovim with
+`terminal_colors = true`. iTerm2 uses MesloLGS NF 13; install it on
+Windows for an exact font match, otherwise Cascadia Mono (bundled) is
+the fallback. Keep opacity at 100% — iTerm2 has transparency 0 / no blur.
+
+### 2. Make sure the remote session negotiates truecolour
+
+Windows OpenSSH (built into Windows 11) forwards `$TERM` to the server;
+Windows shells don't set it reliably, so set it before connecting:
+
+```powershell
+$env:TERM = "xterm-256color"
+ssh host
+```
+
+```bat
+set TERM=xterm-256color
+ssh host
+```
+
+On the Linux side (shell rc, e.g. `~/.zshrc`) add
+`export COLORTERM=truecolor` if missing — this workspace's `.zshrc`
+exports both `TERM=xterm-256color` and `COLORTERM=truecolor`. If you run
+tmux on the remote, also set `default-terminal "tmux-256color"` with a
+truecolour (`Tc`) override so tmux doesn't strip the colours.
+
+Verify after connecting: `echo $TERM $COLORTERM` should print
+`xterm-256color truecolor`, and `nvim` should come up in Carbonfox
+(comments italic, keywords bold) with `ls --color`/`git status` in the
+palette above.
+
